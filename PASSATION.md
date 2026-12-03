@@ -89,7 +89,7 @@ Première connexion : FreshRSS → Administration → Authentification (autorise
 
 ### Publier une version
 
-Changer la version dans `Cargo.toml`, `feedrss.spec` (+ `%changelog`) et la metainfo, `cargo build` (Cargo.lock), puis `git tag vX.Y.Z && git push origin main vX.Y.Z`. L'action « Release » refuse un tag qui ne correspond pas à Cargo.toml et à la spec.
+Changer la version dans `Cargo.toml`, `feedrss.spec` (+ `%changelog`) et la metainfo, `cargo build` (Cargo.lock), envoyer sur main, puis **Actions → Release → Run workflow** sur GitHub (crée le tag d'après Cargo.toml) ou `git tag vX.Y.Z && git push origin vX.Y.Z`. L'action refuse une version incohérente entre tag, Cargo.toml et spec. Les sessions Claude ne peuvent pas pousser de tags (refus du proxy) : utiliser le bouton.
 
 ## Vérifications faites (v2.0.0)
 

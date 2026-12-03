@@ -99,11 +99,9 @@ Le script télécharge les dépendances Rust (`cargo vendor`), puis la compilati
 ## Publier une version
 
 1. Changer la version dans `Cargo.toml`, `feedrss.spec` (avec une entrée de `%changelog`) et `data/*.metainfo.xml`, puis `cargo build` pour mettre à jour `Cargo.lock`.
-2. Envoyer les changements, puis le tag :
-
-   ```bash
-   git tag v2.0.1 && git push origin main v2.0.1
-   ```
+2. Envoyer les changements sur `main`, puis au choix :
+   - sur GitHub : **Actions → Release → Run workflow** (le tag `vX.Y.Z` est créé d'après `Cargo.toml`) ;
+   - ou en ligne de commande : `git tag v2.0.1 && git push origin v2.0.1`.
 
 3. L'action GitHub « Release » compile et teste dans Fedora 44, construit le RPM, et publie la release avec `SHA256SUMS`.
    Les applications installées la proposent ensuite d'elles-mêmes.

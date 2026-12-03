@@ -1,10 +1,14 @@
-# Publie une release quand un tag vX.Y.Z est poussé :
-# compile et teste dans Fedora, construit le RPM, joint SHA256SUMS (utilisé par la mise à jour intégrée).
+# Publie une release : compile et teste dans Fedora, construit le RPM,
+# joint SHA256SUMS (utilisé par la mise à jour intégrée).
+# Deux façons de la lancer :
+#   - pousser un tag vX.Y.Z ;
+#   - Actions → Release → Run workflow (sur main) : le tag vX.Y.Z est créé d'après Cargo.toml.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -22,11 +26,15 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Le tag correspond à la version de Cargo.toml
+      - name: Version et tag
+        id: v
         run: |
           V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          test "v$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME ≠ version $V"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            test "v$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME ≠ version $V de Cargo.toml"; exit 1; }
+          fi
           grep -q "^Version: *$V\$" feedrss.spec || { echo "feedrss.spec n'est pas en $V"; exit 1; }
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
 
       - name: Tests
         run: cargo test --locked
@@ -39,6 +47,9 @@ jobs:
       - name: Release GitHub
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: FeedRSS ${{ steps.v.outputs.tag }}
           files: |
             dist/*.rpm
             dist/SHA256SUMS

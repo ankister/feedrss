@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ankister.FeedRSS</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>FeedRSS</name>
+  <summary>Lire ses flux FreshRSS sur le bureau</summary>
+  <description>
+    <p>Lecteur de flux natif GNOME qui se connecte directement à un serveur FreshRSS (API Google Reader).</p>
+    <ul>
+      <li>Catégories et abonnements avec le nombre de non lus</li>
+      <li>Affichage détaillé ou compact, lecture des articles dans l'application</li>
+      <li>Lu, non lu, favoris et « tout marquer comme lu » synchronisés avec FreshRSS</li>
+      <li>Partage vers X, Mastodon, Threads et Bluesky avec texte modifiable</li>
+      <li>Lire plus tard avec Karakeep</li>
+      <li>Notifications des nouveaux articles et raccourcis clavier</li>
+      <li>Mise à jour intégrée depuis GitHub</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/ankister/feedrss</url>
+  <url type="bugtracker">https://github.com/ankister/feedrss/issues</url>
+  <launchable type="desktop-id">io.github.ankister.FeedRSS.desktop</launchable>
+  <developer id="io.github.ankister"><name>FeedRSS</name></developer>
+  <content_rating type="oars-1.1"/>
+  <requires><display_length compare="ge">360</display_length></requires>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <releases>
+    <release version="2.0.0" date="2026-12-03"><description><p>Nouveau nom FeedRSS, mise à jour intégrée depuis GitHub, réécriture en Rust (gtk4-rs, libadwaita-rs, webkit6-rs) : mêmes fonctions, réglages et mots de passe repris de la version 1.</p></description></release>
+    <release version="1.0.0" date="2026-12-03"><description><p>Première version.</p></description></release>
+  </releases>
+</component>

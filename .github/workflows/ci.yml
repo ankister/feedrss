@@ -1,0 +1,23 @@
+# Compile et teste dans Fedora à chaque envoi sur main et pour chaque pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:44
+    steps:
+      - name: Dépendances
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            git cargo rust clippy gcc python3 \
+            gtk4-devel libadwaita-devel webkitgtk6.0-devel libsecret-devel
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: cargo test --locked
+      - name: Clippy
+        run: cargo clippy --locked --all-targets

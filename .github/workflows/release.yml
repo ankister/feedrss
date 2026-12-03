@@ -1,0 +1,45 @@
+# Publie une release quand un tag vX.Y.Z est poussé :
+# compile et teste dans Fedora, construit le RPM, joint SHA256SUMS (utilisé par la mise à jour intégrée).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  rpm:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:44
+    steps:
+      - name: Dépendances
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            git tar gzip findutils rpm-build cargo rust gcc python3 \
+            gtk4-devel libadwaita-devel webkitgtk6.0-devel libsecret-devel
+
+      - uses: actions/checkout@v4
+
+      - name: Le tag correspond à la version de Cargo.toml
+        run: |
+          V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$V" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME ≠ version $V"; exit 1; }
+          grep -q "^Version: *$V\$" feedrss.spec || { echo "feedrss.spec n'est pas en $V"; exit 1; }
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Paquet RPM
+        run: |
+          ./build-rpm.sh
+          cd dist && sha256sum *.rpm > SHA256SUMS && cat SHA256SUMS
+
+      - name: Release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.rpm
+            dist/SHA256SUMS
+          generate_release_notes: true

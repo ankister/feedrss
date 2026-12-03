@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=FeedRSS
+GenericName=Lecteur de flux
+Comment=Lire ses flux FreshRSS : catégories, favoris, partage et lire plus tard
+Exec=feedrss
+Icon=io.github.ankister.FeedRSS
+Terminal=false
+Categories=Network;News;GTK;GNOME;
+Keywords=RSS;Atom;FreshRSS;flux;actualités;news;feed;
+StartupNotify=true
+StartupWMClass=io.github.ankister.FeedRSS
+DBusActivatable=false
+SingleMainWindow=true

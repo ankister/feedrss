@@ -5,12 +5,13 @@ Usage : python3 tests/mock_server.py [port]   (0 = port libre ; le port est écr
 Compte FreshRSS : demo / api-secret · clé Karakeep : kk-key
 """
 import hashlib
-import io
 import json
+import struct
 import sys
 import threading
 import time
 import urllib.parse
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 USER, PW, TOKEN, KEY = 'demo', 'api-secret', 'demo/0123abcd', 'kk-key'
@@ -58,25 +59,21 @@ LIST_ITEMS = {}
 LOG = []
 
 
+def png(w, h, pixel):
+    """PNG minimal fabriqué avec la bibliothèque standard (pas besoin de Pillow)."""
+    raw = b''.join(b'\x00' + b''.join(bytes(pixel(x, y)) for x in range(w)) for y in range(h))
+
+    def chunk(t, d):
+        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+
+
 def image(kind):
-    try:
-        from PIL import Image, ImageDraw
-    except ImportError:
-        return b''
-    if kind == 'fav':
-        im = Image.new('RGB', (32, 32), (230, 97, 0))
-        ImageDraw.Draw(im).ellipse((8, 8, 24, 24), fill=(255, 255, 255))
-        fmt = 'PNG'
-    else:
-        im = Image.new('RGB', (400, 260))
-        d = ImageDraw.Draw(im)
-        for y in range(260):
-            d.line((0, y, 400, y), fill=(40 + y // 3, 90 + y // 4, 160))
-        d.ellipse((150, 70, 250, 170), fill=(250, 210, 90))
-        fmt = 'JPEG'
-    b = io.BytesIO()
-    im.save(b, fmt)
-    return b.getvalue()
+    if kind == 'fav':  # rond blanc sur fond orange
+        return png(32, 32, lambda x, y: (255, 255, 255) if (x - 16) ** 2 + (y - 16) ** 2 < 64 else (230, 97, 0))
+    # dégradé bleu avec un soleil
+    return png(400, 260, lambda x, y: (250, 210, 90) if (x - 200) ** 2 + (y - 120) ** 2 < 2500 else (40 + y // 3, 90 + y // 4, 160))
 
 
 FAKE_RPM = b'FAUX-RPM-' * 500
@@ -93,7 +90,7 @@ def release():
                        {'name': 'SHA256SUMS', 'browser_download_url': f'{BASE}/dl/SHA256SUMS', 'size': 100}]}
 
 
-IMAGES = {'/img/fav.png': ('image/png', image('fav')), '/img/thumb.jpg': ('image/jpeg', image('thumb'))}
+IMAGES = {'/img/fav.png': ('image/png', image('fav')), '/img/thumb.jpg': ('image/png', image('thumb'))}
 
 
 def unread_counts():
